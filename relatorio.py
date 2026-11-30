@@ -146,3 +146,58 @@ def gerar_excel(df_final: pd.DataFrame, parametros: dict, pagamentos: pd.DataFra
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+def gerar_excel_completo(df_final: pd.DataFrame, parametros: dict, pagamentos: pd.DataFrame,
+                         memoria: pd.DataFrame | None, memoria_mensal: pd.DataFrame) -> bytes:
+    """Mesmo Excel de gerar_excel + aba Memoria_Mensal (memória de cálculo mês a mês)."""
+    from openpyxl import load_workbook
+    wb = load_workbook(io.BytesIO(gerar_excel(df_final, parametros, pagamentos, memoria)))
+    ws = wb.create_sheet("Memoria_Mensal", 1)
+    azul = PatternFill("solid", fgColor="1F3864")
+    cinza = PatternFill("solid", fgColor="F2F2F2")
+    fina = Side(style="thin", color="BFBFBF")
+    borda = Border(left=fina, right=fina, top=fina, bottom=fina)
+
+    ws.append(["Memória de cálculo mês a mês. Cada linha mostra os valores atualizados até o mês "
+               "\"Aplicado em\" (a variação é a do mês anterior, conforme as bases de índices). "
+               "Nos meses com pagamento, a linha seguinte mostra o abatimento proporcional e o saldo. "
+               "As colunas acumuladas recomeçam na data-base e a cada pagamento "
+               "(saldo do principal no início do trecho × fator = principal do mês)."])
+    ws["A1"].font = Font(bold=True)
+    ws.append([])
+    colunas = list(memoria_mensal.columns)
+    ws.append(colunas)
+    for cel in ws[3]:
+        cel.font = Font(bold=True, color="FFFFFF"); cel.fill = azul; cel.border = borda
+        cel.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.row_dimensions[3].height = 32
+    moeda = {"Principal", "Juros", "Selic", "Total", "Valor depositado", "Abat. principal", "Abat. juros",
+             "Abat. Selic", "Saldo principal", "Saldo juros", "Saldo Selic", "Saldo total"}
+    perc = {"Índice do mês %", "Juros do mês %", "Juros acumulados %", "SELIC acumulada %"}
+    for _, r in memoria_mensal.iterrows():
+        valores = [None if pd.isna(v) else (v.item() if hasattr(v, "item") else v) for v in r.values]
+        ws.append(valores)
+        lin = ws.max_row
+        destaque = str(r["Regra do mês"]).startswith("Pagamento")
+        for j, nome in enumerate(colunas, start=1):
+            c = ws.cell(row=lin, column=j)
+            c.border = borda
+            if nome in moeda:
+                c.number_format = '"R$" #,##0.00'
+            elif nome in perc:
+                c.number_format = "0.0000%"
+            elif nome == "Fator de correção acumulado":
+                c.number_format = "0.000000000"
+            if destaque:
+                c.font = Font(bold=True); c.fill = cinza
+            elif str(r["Regra do mês"]).startswith("SELIC (menor)") and j <= 5:
+                c.font = Font(bold=True, color="C00000")
+    larguras = [18, 11, 40, 12, 12, 14, 12, 12] + [15] * (len(colunas) - 8)
+    for j, w in enumerate(larguras, start=1):
+        ws.column_dimensions[get_column_letter(j)].width = w
+    ws.freeze_panes = "D4"
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()

@@ -11,7 +11,8 @@ import config
 from fontes import carregar_todas, para_numero
 from motores import ESFERAS, NATUREZAS, Bases, esfera_disponivel, processar_esteira, regra_para, tributario
 from motores.base import memoria_comparacao
-from relatorio import gerar_csv, gerar_excel, tabela_para_tela
+from relatorio import gerar_csv, gerar_excel, gerar_excel_completo, tabela_para_tela
+from memoria_mensal import gerar_memoria_mensal
 from importacao import importar_texto
 from validacao import validar_data_final, validar_pagamentos
 
@@ -336,6 +337,10 @@ if enviado:
                         memoria_comparacao(bases, max(regra.inicio_comparacao(fim_graca), data_inicial),
                                                      fim_graca, data_final_ts)),
             "excel": gerar_excel(df_final, parametros, pags, memoria),
+            "excel_completo": gerar_excel_completo(
+                df_final, parametros, pags, memoria,
+                gerar_memoria_mensal(regra, df_final, principal, juros, selic, data_inicial, fim_graca,
+                                     data_final_ts, bases)),
             "csv": gerar_csv(df_final),
             "aviso_indice": data_final_ts > (bases.selic["data"].max() if tributario_ativo else ultima_data_comum),
             "ultima_indice": bases.selic["data"].max() if tributario_ativo else ultima_data_comum,
@@ -398,9 +403,14 @@ if res:
 
     trib = "-TRIBUTARIO" if p.get("Natureza") == "Tributário" else ""
     nome_base = f"RELATORIO-{p['Esfera'].upper()}{trib}-PROPOSTA-{p['Ano da proposta']}"
-    d1, d2 = st.columns(2)
+    d1, d3, d2 = st.columns(3)
     d1.download_button("⬇️ Baixar Excel (.xlsx)", res["excel"], file_name=f"{nome_base}.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                        type="primary", use_container_width=True)
+    if res.get("excel_completo"):
+        d3.download_button("⬇️ Baixar Excel completa (memória mensal)", res["excel_completo"],
+                           file_name=f"{nome_base}-COMPLETO.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                           use_container_width=True)
     d2.download_button("⬇️ Baixar CSV (formato atual)", res["csv"], file_name=f"{nome_base}.csv",
                        mime="text/csv", use_container_width=True)
