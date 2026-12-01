@@ -26,10 +26,11 @@ e `config.py`, e usa as mesmas bases de índices e a mesma tabela GRACA.
 |---|---|
 | `fundef/motor.py` | `calcular_fundef(...)` e `cronograma(...)` |
 | `fundef/conferencia_fundef.py` | confere o motor com os casos já validados (`python -m fundef.conferencia_fundef`) |
-| `app_fundef.py` | tela Streamlit própria (`streamlit run app_fundef.py`) |
+| `pages/FUNDEF.py` | página FUNDEF do app V5 (menu lateral) |
 
-No Streamlit Cloud, publique como **outro app** do mesmo repositório, com arquivo principal
-`app_fundef.py`. O app atual (`app.py`) continua igual. Os Secrets `[planilhas]` são os mesmos.
+A página entra no **mesmo app** da V5 pela pasta `pages/` (recurso padrão do Streamlit): no
+Streamlit Cloud basta o **reboot**. O `app.py` e os demais arquivos não foram alterados; o menu
+lateral passa a mostrar "app" (tela atual) e "FUNDEF". Os Secrets `[planilhas]` são os mesmos.
 
 ## Conferência (bases dos CSVs até 09/2026)
 
