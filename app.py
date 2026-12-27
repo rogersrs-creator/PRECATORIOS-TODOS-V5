@@ -8,13 +8,14 @@ import pandas as pd
 import streamlit as st
 
 import config
-from fontes import carregar_todas, para_numero
+from fontes import carregar_todas
 from motores import ESFERAS, NATUREZAS, Bases, esfera_disponivel, processar_esteira, regra_para, tributario
 from motores.base import memoria_comparacao
-from relatorio import gerar_csv, gerar_excel, gerar_excel_completo, tabela_para_tela
+from relatorio import formatar_moeda, gerar_csv, gerar_excel, gerar_excel_completo, tabela_para_tela
 from memoria_mensal import gerar_memoria_mensal
 from importacao import importar_texto
 from validacao import validar_data_final, validar_pagamentos
+from valores import para_valor
 
 st.set_page_config(page_title="Atualização de Precatórios", page_icon="📊", layout="wide")
 
@@ -186,7 +187,7 @@ else:
 # ------------------------------------------------------------------------------
 PAGAMENTOS_VAZIOS = pd.DataFrame({
     "Data de Pagamento": pd.Series(dtype="datetime64[ns]"),
-    "Valor Depositado": pd.Series(dtype="float"),
+    "Valor Depositado": pd.Series(dtype="str"),
 })
 
 # ------------------------------------------------------------------------------
@@ -203,6 +204,8 @@ with st.expander("📋 Importar pagamentos da tela do sistema", expanded="pag_im
     ignorar_quitados = ci1.checkbox("Ignorar linhas com Quitado = Sim", value=True)
     if ci2.button("Importar", type="primary", use_container_width=True):
         df_imp, avisos_imp = importar_texto(texto_colado, ignorar_quitados)
+        df_imp["Valor Depositado"] = df_imp["Valor Depositado"].map(
+            lambda v: None if pd.isna(v) else formatar_moeda(v)).astype(object)
         st.session_state["pag_importados"] = df_imp
         st.session_state["avisos_importacao"] = avisos_imp
         st.session_state["pag_versao"] += 1
@@ -257,8 +260,8 @@ with st.form("form_calculo"):
         column_config={
             "Data de Pagamento": st.column_config.DateColumn(
                 format="DD/MM/YYYY", required=True, min_value=DATA_MIN, max_value=HOJE),
-            "Valor Depositado": st.column_config.NumberColumn(
-                format="R$ %.2f", min_value=0.0, step=0.01, required=True),
+            "Valor Depositado": st.column_config.TextColumn(   # texto: a coluna numérica lê "12.500,00" como 12,5
+                help="Ex.: 12.500,00", required=True),
         },
     )
 
@@ -269,15 +272,15 @@ with st.form("form_calculo"):
 # ------------------------------------------------------------------------------
 if enviado:
     erros = []
-    principal = para_numero(principal_txt)
-    juros = para_numero(juros_txt) if juros_txt.strip() else 0.0
+    principal = para_valor(principal_txt)
+    juros = para_valor(juros_txt) if juros_txt.strip() else 0.0
     if pd.isna(principal) or principal <= 0:
-        erros.append("Informe um **valor principal** válido (ex.: 871,04).")
+        erros.append("Informe um **valor principal** válido (ex.: 150.000,00).")
     if pd.isna(juros) or juros < 0:
         erros.append("Informe um valor de **juros** válido (use 0,00 se não houver).")
     selic = 0.0
     if usa_selic:
-        selic = para_numero(selic_txt) if selic_txt.strip() else float("nan")
+        selic = para_valor(selic_txt) if selic_txt.strip() else float("nan")
         if not selic_txt.strip() and not selic_obrigatorio:
             selic = 0.0
         elif not selic_txt.strip():

@@ -14,10 +14,11 @@ import unicodedata
 
 import pandas as pd
 
-from fontes import para_numero
+from valores import para_valor
 
 RE_DATA = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
-RE_VALOR = re.compile(r"(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}\b|(?:R\$\s*)-?\d+(?:,\d{1,2})?")
+# Com "R$": o número inteiro. Sem "R$": só com centavos, para não confundir com agência ou conta.
+RE_VALOR = re.compile(r"-?\s*R\$\s*-?\d+(?:[.,]\d+)*|(?<![\d.,])-?\d+(?:\.\d{3})*,\d{2}(?![\d.,])")
 
 
 def _norm(s: str) -> str:
@@ -62,12 +63,12 @@ def importar_texto(texto: str, ignorar_quitados: bool = True):
             partes = l.split(sep)
             campo = lambda nome: partes[cols.index(nome)].strip() if nome in cols and cols.index(nome) < len(partes) else ""
             data = _data(campo("data de pagamento"))
-            valor = para_numero(campo("valor depositado"))
+            valor = para_valor(campo("valor depositado"))
             quitado = _norm(campo("quitado")) if "quitado" in cols else ""
         else:
             data = _data(l)
             valores = RE_VALOR.findall(l)
-            valor = para_numero(valores[-1]) if valores else float("nan")
+            valor = para_valor(valores[-1]) if valores else float("nan")
             quitado = "sim" if re.search(r"\bsim\b", _norm(l)) else ""
 
         if data is None and pd.isna(valor):
