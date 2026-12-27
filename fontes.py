@@ -21,6 +21,7 @@ ARQUIVOS_LOCAIS = {
     "SELIC": "SELIC-BASE-PYTHON.csv",
     "IPCA": "IPCA-BASE-PYTHON.csv",
     "GRACA": "BASE-ANO-PROPOSTA-PERIODO-GRACA.csv",
+    "IPCAE_SEM_TR": "IPCAE-SEM-TR.csv",
 }
 
 
@@ -37,8 +38,9 @@ def url_exportacao_csv(url_planilha: str) -> str:
     if not m_id:
         raise ValueError(f"Link de planilha inválido: {url_planilha}")
     m_gid = re.search(r"[#&?]gid=(\d+)", url_planilha)
-    gid = m_gid.group(1) if m_gid else "0"
-    return f"https://docs.google.com/spreadsheets/d/{m_id.group(1)}/export?format=csv&gid={gid}"
+    if not m_gid:   # link sem aba (ex.: IPCAE_SEM_TR): exporta a primeira aba da planilha
+        return f"https://docs.google.com/spreadsheets/d/{m_id.group(1)}/export?format=csv"
+    return f"https://docs.google.com/spreadsheets/d/{m_id.group(1)}/export?format=csv&gid={m_gid.group(1)}"
 
 
 def _baixar_texto(url: str) -> str:
@@ -152,8 +154,9 @@ def carregar_base(nome: str, url: str = "") -> tuple[pd.DataFrame, str]:
 
 def carregar_todas(urls: dict) -> tuple[tuple, pd.DataFrame, dict]:
     """
-    urls: {'IPCA15': '...', 'POUPANCA': '...', 'SELIC': '...', 'IPCA': '...', 'GRACA': '...'}
-    Retorna ((ipca15, poup, selic, ipca), df_graca, {nome: origem})
+    urls: {'IPCA15': '...', 'POUPANCA': '...', 'SELIC': '...', 'IPCA': '...', 'GRACA': '...',
+           'IPCAE_SEM_TR': '...'}
+    Retorna ((ipca15, poup, selic, ipca, ipcae), df_graca, {nome: origem})
     """
     dfs, origens, erros = {}, {}, []
     for nome in ARQUIVOS_LOCAIS:
@@ -169,5 +172,5 @@ def carregar_todas(urls: dict) -> tuple[tuple, pd.DataFrame, dict]:
             erros.append(f"{nome}: {e}")
     if erros:
         raise RuntimeError("\n\n".join(erros))
-    bases = (dfs["IPCA15"], dfs["POUPANCA"], dfs["SELIC"], dfs["IPCA"])
+    bases = (dfs["IPCA15"], dfs["POUPANCA"], dfs["SELIC"], dfs["IPCA"], dfs["IPCAE_SEM_TR"])
     return bases, dfs["GRACA"], origens

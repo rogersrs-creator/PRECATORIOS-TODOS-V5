@@ -53,7 +53,7 @@ bases = Bases(*tupla_bases)
 ultima_data_comum = min(df["data"].max() for df in bases)
 
 with st.sidebar:
-    for nome, df in zip(["IPCA-15", "Poupança", "SELIC", "IPCA"], bases):
+    for nome, df in zip(["IPCA-15", "Poupança", "SELIC", "IPCA", "IPCA-E sem TR"], bases):
         st.caption(f"**{nome}**: {len(df)} meses · até {df['data'].max():%m/%Y}")
     anos_graca = sorted(df_graca["ANO_PROPOSTA"].unique().tolist())
     st.caption(f"**Período de graça**: propostas {anos_graca[0]} a {anos_graca[-1]}"
@@ -98,7 +98,7 @@ if pagina == "Conferência de casos homologados":
                  "🔄 Recarregar índices na barra lateral.")
         st.dataframe(prob_bases, use_container_width=True, hide_index=True)
     else:
-        st.success("Todas as linhas das quatro bases batem com a variação mensal informada.")
+        st.success("Todas as linhas das cinco bases batem com a variação mensal informada.")
 
     st.subheader("2) Casos homologados")
     if st.button("▶️ Rodar conferência", type="primary", use_container_width=True):

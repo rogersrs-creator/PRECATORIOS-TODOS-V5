@@ -126,6 +126,7 @@ REGRAS_BASES = {
     "Poupança": ("poup", "soma_pct"),    # n = n_anterior + variação (em %)
     "SELIC":    ("selic", "soma_dec"),   # n = n_anterior + variação/100
     "IPCA":     ("ipca", "mult"),
+    "IPCA-E sem TR": ("ipcae", "mult"),
 }
 TOL_BASE = 1e-6
 
