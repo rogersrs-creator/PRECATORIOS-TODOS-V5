@@ -21,6 +21,8 @@ originais em 1.050 cenários aleatórios, com diferença zero.
 app.py                     # interface (esfera, ano, formulário, resultado, downloads)
 importacao.py              # leitura dos pagamentos colados da tela do sistema
 validacao.py               # validação das datas e da ordem dos pagamentos
+valores.py                 # leitura dos valores em R$ digitados ou colados
+conferencia_valores.py     # testes dessa leitura (python conferencia_valores.py)
 fontes.py                  # leitura das bases (Google Sheets ou CSV local)
 relatorio.py               # geração do Excel e do CSV
 config.py                  # links das planilhas do Google Sheets
@@ -88,6 +90,15 @@ No app, abra "Importar pagamentos da tela do sistema", cole a tabela copiada do 
 "Valor Depositado" pelo nome e, por padrão, ignora as linhas com Quitado = Sim.
 Os pagamentos vão para a tabela do formulário para conferência antes do cálculo.
 
+## Como os valores são lidos
+
+Vale para os campos de valor, a tabela de pagamentos e a importação colada, no app e na página FUNDEF:
+- `150.000`, `150000`, `150.000,00` e `R$ 150.000` são todos R$ 150.000,00.
+- `871,04` e `871.04` são R$ 871,04; `1.234,56` e `1,234.56` são R$ 1.234,56.
+- `150,000` pode ser 150 ou 150 mil: o app não calcula e pede a correção.
+
+Os índices das planilhas continuam lidos por `fontes.para_numero`, em que `1.007` é decimal.
+
 ## V3 – Proposta 2027 com Juros Selic
 
 - O formulário mostra o campo **Juros Selic** (obrigatório) ao lado de Valor Principal e Juros
@@ -122,6 +133,10 @@ Regras definidas para a V5:
 - **Mês sem índice publicado** (data final além da última atualização da base): não há comparação; aplica-se
   IPCA + juros, como na V4.
 - Antes da EC 136 nada muda (a SELIC da fase EC 113 continua lançada nos juros).
+
+> **Observação (critério em conferência, 12/2026):** na fase EC 113, quando há pagamentos, a SELIC do trecho seguinte
+> incide também sobre a SELIC já lançada nos juros. O cálculo foi mantido assim; o responsável pelo projeto está
+> conferindo o critério. Para comparação: Res. CJF 983/2026, art. 7º, § 4º (Justiça Federal).
 
 Quando a SELIC não vence em nenhum mês, o resultado é idêntico ao da V4: os meses seguidos de IPCA + juros são
 calculados em bloco, exatamente como antes. A tela e o Excel (aba `Comparacao_Mensal`) mostram, mês a mês, o IPCA,

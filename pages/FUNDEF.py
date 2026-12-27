@@ -12,10 +12,11 @@ import pandas as pd
 import streamlit as st
 
 import config
-from fontes import carregar_todas, para_numero
+from fontes import carregar_todas
 from fundef import ANO_MINIMO, calcular_fundef, cronograma, regra_fundef
 from motores import Bases
 from validacao import validar_data_final, validar_pagamentos
+from valores import para_valor
 
 st.set_page_config(page_title="Precatórios do FUNDEF", page_icon="📊", layout="wide")
 
@@ -102,23 +103,23 @@ with st.form("form_fundef"):
     st.caption("Uma linha por parcela paga, em ordem (máximo 3). Deixe vazia se nenhuma foi paga.")
     editados = st.data_editor(
         pd.DataFrame({"Data de Pagamento": pd.Series(dtype="datetime64[ns]"),
-                      "Valor Depositado": pd.Series(dtype="float")}),
+                      "Valor Depositado": pd.Series(dtype="str")}),
         num_rows="dynamic", use_container_width=True, hide_index=True, key="fundef_pagamentos",
         column_config={
             "Data de Pagamento": st.column_config.DateColumn(format="DD/MM/YYYY", required=True,
                                                              min_value=DATA_MIN, max_value=HOJE),
-            "Valor Depositado": st.column_config.NumberColumn(format="R$ %.2f", min_value=0.0, step=0.01,
-                                                              required=True),
+            "Valor Depositado": st.column_config.TextColumn(   # texto: a coluna numérica lê "12.500,00" como 12,5
+                help="Ex.: 12.500,00", required=True),
         })
     enviado = st.form_submit_button("Calcular", type="primary", use_container_width=True)
 
 if enviado:
     erros = []
-    principal = para_numero(principal_txt)
-    juros = para_numero(juros_txt) if juros_txt.strip() else 0.0
-    selic = para_numero(selic_txt) if (usa_selic and selic_txt.strip()) else 0.0
+    principal = para_valor(principal_txt)
+    juros = para_valor(juros_txt) if juros_txt.strip() else 0.0
+    selic = para_valor(selic_txt) if (usa_selic and selic_txt.strip()) else 0.0
     if pd.isna(principal) or principal <= 0:
-        erros.append("Informe um **valor principal** válido.")
+        erros.append("Informe um **valor principal** válido (ex.: 150.000,00).")
     if pd.isna(juros) or juros < 0:
         erros.append("Informe um valor de **juros** válido (0,00 se não houver).")
     if pd.isna(selic) or selic < 0:
