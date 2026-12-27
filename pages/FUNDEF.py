@@ -56,11 +56,11 @@ except Exception as e:
 
 bases = Bases(*tupla_bases)
 with st.sidebar:
-    for nome, df in zip(["IPCA-15", "Poupança", "SELIC", "IPCA"], bases):
+    for nome, df in zip(["IPCA-15", "Poupança", "SELIC", "IPCA", "IPCA-E sem TR"], bases):
         st.caption(f"**{nome}**: {len(df)} meses · até {df['data'].max():%m/%Y}")
 
 st.title("Precatórios do FUNDEF – parcelas de 40%, 30% e 30%")
-st.caption("EC 114/2021, art. 4º · Res. CJF 983/2026, art. 48 · regime geral da União (IPCA-15 até 09/2025, "
+st.caption("EC 114/2021, art. 4º · Res. CJF 983/2026, art. 48 · regime geral da União (IPCA-E até 09/2025, "
            "depois IPCA; 2% a.a. só sobre o principal; SELIC só sobre o principal quando menor – Prov. CNJ 207/2025).")
 
 anos = [a for a in sorted(df_graca["ANO_PROPOSTA"].unique().tolist())

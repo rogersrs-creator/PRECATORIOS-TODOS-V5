@@ -10,7 +10,7 @@ gerais "no que couber" (LDO 2025, art. 37, § 4º; LDO 2026, art. 41, § 4º).
 Atualização – regime geral da UNIÃO (motor Nacional do app, marco do IPCA em 09/2025),
 com UM ÚNICO período de graça para o precatório inteiro, o da tabela GRACA da proposta
 (em regra até 01/01 do ano seguinte à proposta):
-  - 1ª parcela: paga na graça, só correção (IPCA-15 até 09/2025; depois IPCA);
+  - 1ª parcela: paga na graça, só correção (IPCA-E até 09/2025; depois IPCA);
   - 2ª e 3ª parcelas: correção + juros de 2% a.a. (0,1666% a.m.) a partir de janeiro do ano
     em que vence a 2ª parcela, isto é, do fim da graça ("cenário B");
   - os 2% incidem só sobre o principal corrigido (Prov. CNJ 207/2025, art. 2º, II);

@@ -13,7 +13,8 @@ from collections import namedtuple
 import pandas as pd
 
 # Bases de índices na ordem usada pelos scripts originais
-Bases = namedtuple("Bases", ["ipca15", "poup", "selic", "ipca"])
+# ipcae = IPCA-E sem TR: substitui o IPCA-15 nos motores NACIONAIS (o IPCA-15 tem TR em um período)
+Bases = namedtuple("Bases", ["ipca15", "poup", "selic", "ipca", "ipcae"])
 
 JUROS_MENSAL = 0.001666666666            # 0,1666...% ao mês (2% a.a. simples)
 MARCO_FIM_POUPANCA = pd.Timestamp("2021-12-01")   # início da SELIC (EC 113/2021)

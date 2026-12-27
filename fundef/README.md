@@ -8,7 +8,7 @@ e `config.py`, e usa as mesmas bases de índices e a mesma tabela GRACA.
 
 ## Regras
 
-- Atualização pelo regime geral da **União** (motor Nacional da proposta): IPCA-15 até 09/2025,
+- Atualização pelo regime geral da **União** (motor Nacional da proposta): IPCA-E até 09/2025,
   IPCA depois; SELIC só sobre o principal, no campo Selic, nos meses em que for menor
   (Prov. CNJ 207/2025, art. 2º, III).
 - **Uma única graça** para o precatório, a da tabela GRACA da proposta.

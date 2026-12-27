@@ -9,7 +9,7 @@ Reúne num só app os cálculos que antes eram feitos por 5 scripts locais:
 | Subnacional | Propostas 2021 a 2024 | 2021–2024 | `PREC-EXTRA-2021-2024.py` |
 | Subnacional | Propostas 2025 e 2026 | 2025–2026 | `PREC-EXTRA-2025-2026.py` |
 | Subnacional | Proposta 2027 | 2027 | `gemini-code-...py` (ramo 2027) |
-| Nacional | os mesmos 5 grupos | 2012–2027 | iguais aos subnacionais, com IPCA a partir de 09/2025 |
+| Nacional | os mesmos 5 grupos | 2012–2027 | iguais aos subnacionais, com IPCA-E sem TR no lugar do IPCA-15 e IPCA a partir de 09/2025 |
 
 O usuário escolhe a **esfera** e o **ano da proposta**; o app seleciona o motor sozinho e mostra
 na tela qual regime está sendo aplicado. Os motores foram conferidos contra os scripts
@@ -112,12 +112,17 @@ Os índices das planilhas continuam lidos por `fontes.para_numero`, em que `1.00
 
 ## Precatórios nacionais (União)
 
-Até a EC 136/2025 as regras são iguais às dos subnacionais. A diferença é o início do IPCA + juros:
+Até a EC 136/2025 as regras são iguais às dos subnacionais, com duas diferenças.
+
+**Índice:** onde o subnacional usa o IPCA-15, o nacional usa o **IPCA-E sem TR** (chave `IPCAE_SEM_TR` em `config.py`,
+a mesma planilha do app V6). A base IPCA-15 tem TR de 02/2010 a 04/2015, que não se aplica aos nacionais.
+
+**Início do IPCA + juros:**
 - Subnacional: marco 01/08/2025 (SELIC até a variação de julho/2025; IPCA a partir da variação de agosto, aplicada em setembro).
 - Nacional: marco 01/09/2025 (SELIC até a variação de agosto/2025; IPCA a partir da variação de setembro, aplicada em outubro).
 
 Cada motor nacional (`motores/nacional/__init__.py`) herda o subnacional da mesma faixa e troca só o atributo
-`marco_ipca`. O período de graça usa a mesma tabela GRACA.
+`marco_ipca` e o índice. O período de graça usa a mesma tabela GRACA.
 
 ## V5 – Comparação mensal pós-EC 136 e campo Selic
 
@@ -165,7 +170,7 @@ processo nem nome de parte.
 
 Na barra lateral, escolha **Página › Conferência de casos homologados**. A página faz duas verificações:
 
-1. **Consistência das bases de índices:** confere todas as linhas das quatro bases (IPCA-15, Poupança, SELIC, IPCA):
+1. **Consistência das bases de índices:** confere todas as linhas das cinco bases (IPCA-15, Poupança, SELIC, IPCA, IPCA-E sem TR):
    cada número-índice precisa bater com o anterior e com a variação do mês, e não pode haver mês repetido ou faltando.
    Encontra erros de digitação em qualquer mês, inclusive nos que nenhum caso usa.
 2. **Casos homologados:** refaz cada relatório da pasta `conferencia/` com os índices e os motores atuais e compara
