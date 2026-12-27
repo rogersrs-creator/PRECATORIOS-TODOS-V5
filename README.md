@@ -136,7 +136,8 @@ Regras definidas para a V5:
 
 > **Observação (critério em conferência, 12/2026):** na fase EC 113, quando há pagamentos, a SELIC do trecho seguinte
 > incide também sobre a SELIC já lançada nos juros. O cálculo foi mantido assim; o responsável pelo projeto está
-> conferindo o critério. Para comparação: Res. CJF 983/2026, art. 7º, § 4º (Justiça Federal).
+> conferindo o critério. A Res. CJF 983/2026 (Justiça Federal), art. 7º, § 4º, veda capitalizar a SELIC, mas, pelo art. 83,
+> só para precatórios recebidos pelo tribunal a partir de 03/04/2025, o que não alcança as propostas até 2024, as que têm essa fase.
 
 Quando a SELIC não vence em nenhum mês, o resultado é idêntico ao da V4: os meses seguidos de IPCA + juros são
 calculados em bloco, exatamente como antes. A tela e o Excel (aba `Comparacao_Mensal`) mostram, mês a mês, o IPCA,
